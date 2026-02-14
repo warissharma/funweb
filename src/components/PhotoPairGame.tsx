@@ -6,28 +6,39 @@ import { useState, useEffect } from "react";
 
 // 18 images
 const images = [
-  "/game-photos/1.avif",
-  "/game-photos/2.avif",
-  "/game-photos/3.avif",
-  "/game-photos/4.avif",
-  "/game-photos/5.avif",
-  "/game-photos/6.avif",
-  "/game-photos/7.avif",
-  "/game-photos/8.avif",
-  "/game-photos/9.avif",
-  "/game-photos/10.avif",
-  "/game-photos/11.avif",
-  "/game-photos/12.avif",
-  "/game-photos/13.avif",
-  "/game-photos/14.avif",
-  "/game-photos/15.avif",
-  "/game-photos/16.avif",
-  "/game-photos/17.avif",
-  "/game-photos/18.avif",
+  "/game-photos/1.jpg",
+  "/game-photos/2.jpg",
+  
+  "/game-photos/3.jpg",
+  
+  "/game-photos/4.jpg",
+  
+  "/game-photos/5.jpg",
+  
+  "/game-photos/6.jpg",
+  
+  "/game-photos/7.jpg",
+  
+  "/game-photos/8.jpg",
+  
+  "/game-photos/9.png",
+  
+  "/game-photos/10.jpg",
+  "/game-photos/11.png",
+  "/game-photos/12.png",
+  "/game-photos/13.png",
+  "/game-photos/14.png",
+  "/game-photos/15.png",
+  "/game-photos/16.png",
+  "/game-photos/17.png",
+  "/game-photos/18.png",
+  "/game-photos/19.png",
+  "/game-photos/20.png",
 ];
 
 // Create 18 pairs of images (36 images in total)
-const imagePairs = images.flatMap((image) => [image, image]);
+// const imagePairs = images.flatMap((image) => [image, image]);
+const imagePairs = images
 
 const shuffleArray = (array: string[]) => {
   for (let i = array.length - 1; i > 0; i--) {
@@ -38,26 +49,22 @@ const shuffleArray = (array: string[]) => {
 };
 
 const heartLayout = [
-  [null, null, 0, 1, null, 2, 3, null, null],
-  [null, 4, 5, 6, 7, 8, 9, 10, null],
-  [11, 12, 13, 14, 15, 16, 17, 18, 19],
-  [null, 20, 21, 22, 23, 24, 25, 26, null],
-  [null, null, 27, 28, 29, 30, 31, null, null],
-  [null, null, null, 32, 33, 34, null, null, null],
-  [null, null, null, null, 35, null, null, null, null],
+  [null, 0, 1, null, 2, 3, null],   // Top curves (4 items)
+  [4, 5, 6, 7, 8, 9, 10],          // Widest section (7 items)
+  [null, 11, 12, 13, 14, 15, null], // Tapering (5 items)
+  [null, null, 16, 17, 18, null, null], // Near the point (3 items)
+  [null, null, null, 19, null, null, null], // The point (1 item)
 ];
 
 type ValentinesProposalProps = {
   handleShowProposal: () => void;
 };
-
-export default function PhotoPairGame({
-  handleShowProposal,
-}: ValentinesProposalProps) {
+export default function PhotoPairGame({ handleShowProposal }: ValentinesProposalProps) {
   const [selected, setSelected] = useState<number[]>([]);
   const [matched, setMatched] = useState<number[]>([]);
   const [incorrect, setIncorrect] = useState<number[]>([]);
-  const [images] = useState(() => shuffleArray([...imagePairs]));
+  // Initialize with the 20 unique images
+  const [shuffledImages] = useState(() => [...images]);
 
   const handleClick = async (index: number) => {
     if (selected.length === 2 || matched.includes(index) || selected.includes(index)) return;
@@ -66,30 +73,77 @@ export default function PhotoPairGame({
       const firstIndex = selected[0];
       setSelected((prev) => [...prev, index]);
 
-      if (images[firstIndex] === images[index]) {
+      // Extract numbers from filenames (e.g., "11.png" -> 11)
+      const getNum = (path: string) => parseInt(path.match(/\d+/)?.[0] || "0");
+      const num1 = getNum(shuffledImages[firstIndex]);
+      const num2 = getNum(shuffledImages[index]);
+
+      // Match if one is exactly 10 more than the other (1 & 11, 2 & 12, etc.)
+      if (Math.abs(num1 - num2) === 10) {
         setMatched((prev) => [...prev, firstIndex, index]);
         setSelected([]);
       } else {
-        await new Promise((resolve) => setTimeout(resolve, 1000)); // Wait 1 second
-
+        await new Promise((resolve) => setTimeout(resolve, 1000));
         setIncorrect([firstIndex, index]);
-        setTimeout(() => setIncorrect([]), 1000); // Clear incorrect after 1 second
-        setTimeout(() => setSelected([]), 1000);
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        setIncorrect([]);
+        setSelected([]);
       }
     } else {
       setSelected([index]);
     }
   };
 
-  // Check if game is won
   useEffect(() => {
-    if (matched.length === imagePairs.length) {
+    console.log("Matched pairs:", matched.length / 2);
+    if (matched.length === 20) { // All 20 images matched
+      console.log("All pairs matched! Showing proposal...");
       handleShowProposal();
     }
   }, [matched, handleShowProposal]);
+// export default function PhotoPairGame({
+//   handleShowProposal,
+// }: ValentinesProposalProps) {
+//   const [selected, setSelected] = useState<number[]>([]);
+//   const [matched, setMatched] = useState<number[]>([]);
+//   const [incorrect, setIncorrect] = useState<number[]>([]);
+//   const [shuffledImages] = useState(() => shuffleArray([...images]));
+
+//   const handleClick = async (index: number) => {
+//     if (selected.length === 2 || matched.includes(index) || selected.includes(index)) return;
+
+//     if (selected.length === 1) {
+//       const firstIndex = selected[0];
+//       setSelected((prev) => [...prev, index]);
+
+//      const id1 = parseInt(images[firstIndex].match(/\d+/)[0]);
+//       const id2 = parseInt(images[index].match(/\d+/)[0]);
+
+//     if (Math.abs(id1 - id2) === 10) {
+//         setMatched((prev) => [...prev, firstIndex, index]);
+//         setSelected([]);
+//     }else {
+//         await new Promise((resolve) => setTimeout(resolve, 1000)); // Wait 1 second
+
+//         setIncorrect([firstIndex, index]);
+//         setTimeout(() => setIncorrect([]), 1000); // Clear incorrect after 1 second
+//         setTimeout(() => setSelected([]), 1000);
+//       }
+//     } else {
+//       setSelected([index]);
+//     }
+//   };
+
+//   // Check if game is won
+//   useEffect(() => {
+//     if (matched.length === imagePairs.length) {
+//       handleShowProposal();
+//     }
+//   }, [matched, handleShowProposal]);
+  
 
   return (
-    <div className="grid grid-cols-9 gap-1 lg:gap-2 max-w-[95vw] mx-auto place-items-center">
+    <div className="grid grid-cols-7 gap-1 lg:gap-2 max-w-[95vw] mx-auto place-items-center">
       {/* Image preload */}
       <div className="hidden">
         {images.map((image, i) => (
@@ -108,7 +162,7 @@ export default function PhotoPairGame({
         index !== null ? (
           <motion.div
             key={i}
-            className="w-[11vh] h-[11vh] lg:w-20 lg:h-20 relative cursor-pointer"
+            className="w-[14vh] h-[14vh] lg:w-32 lg:h-32 relative cursor-pointer"
             whileHover={{ scale: 1.1 }}
             onClick={() => handleClick(index)}
             style={{ perspective: "1000px" }} // Add perspective for 3D effect
@@ -159,7 +213,7 @@ export default function PhotoPairGame({
             )}
           </motion.div>
         ) : (
-          <div key={i} className="w-[11vh] h-[11vh] lg:w-20 lg:h-20" />
+          <div key={i} className="w-[14vh] h-[14vh] lg:w-32 lg:h-32" />
         ),
       )}
     </div>
